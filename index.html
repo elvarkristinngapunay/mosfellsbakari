@@ -366,17 +366,27 @@
             </div>
             <div class="field"><label for="tegund">Tegund tertu</label>
               <select id="tegund" name="tegund">
+                <option>Marsipanterta</option><option>Rjómaterta</option><option>Gelterta</option>
                 <option>Amerísk súkkulaðiterta</option><option>Frönsk súkkulaðiterta</option>
-                <option>Klassísk súkkulaðiterta</option><option>Marsipanterta</option>
-                <option>Barnaterta með mynd</option><option>Fermingarterta (sálmabók)</option>
-                <option>Skírnarterta</option><option>Útskriftarterta (stúdentshúfa)</option>
-                <option>Kransakaka</option><option>Annað (sjá skilaboð)</option>
+                <option>Klassísk súkkulaðiterta</option><option>Barnaterta með mynd</option>
+                <option>Fermingarterta (sálmabók)</option><option>Skírnarterta</option>
+                <option>Útskriftarterta (stúdentshúfa)</option><option>Kransakaka</option>
+                <option>Annað (sjá skilaboð)</option>
               </select>
             </div>
-            <div class="field"><label for="fylling">Fylling</label>
+            <div class="field" id="fyllingField"><label for="fylling">Fylling</label>
               <select id="fylling" name="fylling">
-                <option>Súkkulaðikrem</option><option>Baileys fromage</option><option>Nougat fromage</option>
-                <option>Marengs og sólberjasulta</option><option>Annað (sjá skilaboð)</option>
+                <option>Baileys fromage, pera, súkkulaðikrem, marengs og sólberjasulta</option>
+                <option>Baileys fromage, banani, súkkulaðikrem, marengs og sólberjasulta</option>
+                <option>Nougat fromage, perur, súkkulaðikrem, marengs og sólberjasulta</option>
+                <option>Nougat fromage, banani, súkkulaðikrem, marengs og sólberjasulta</option>
+                <option>Jarðarberjafromage, vanillukrem, jarðarber, marengs, súkkulaðikrem og jarðarberjasulta</option>
+                <option>Hindberjafromage, vanillukrem, hindber, marengs, súkkulaðikrem og hindberjasulta</option>
+                <option>Súkkulaðimousse, hindber og aprikósusulta</option>
+                <option>Súkkulaðimousse, perur og aprikósusulta</option>
+                <option>Sherry fromage, makkarónur, súkkulaðikrem, marengs, blandaðir ávextir og sólberjasulta</option>
+                <option>Karamellu- og krókant fromage, marengs, súkkulaðikrem, blandaðir ávextir og sólberjasulta</option>
+                <option>Annað (sjá skilaboð)</option>
               </select>
             </div>
             <div class="field"><label for="saekja">Sækja í</label>
@@ -463,13 +473,14 @@
   document.getElementById('orderForm').addEventListener('submit',function(e){
     e.preventDefault();
     var v=function(id){return (document.getElementById(id).value||'').trim();};
+    var fyllingShown=document.getElementById('fyllingField').style.display!=='none';
     var body=
       'Nafn: '+v('nafn')+'\n'+
       'Sími: '+v('simi')+'\n'+
       'Netfang: '+v('netfang')+'\n'+
       'Stærð: '+v('staerd')+'\n'+
       'Tegund: '+v('tegund')+'\n'+
-      'Fylling: '+v('fylling')+'\n'+
+      (fyllingShown ? 'Fylling: '+v('fylling')+'\n' : '')+
       'Sækja í: '+v('saekja')+'\n'+
       'Dagsetning: '+v('dags')+'\n\n'+
       'Skilaboð:\n'+v('skilabod');
@@ -477,6 +488,15 @@
       '?subject='+encodeURIComponent('Tertupöntun – '+v('nafn'))+
       '&body='+encodeURIComponent(body);
   });
+
+  // Fylling-reiturinn birtist aðeins fyrir tertur sem fá fromage-fyllingu
+  (function(){
+    var fillable=['Marsipanterta','Rjómaterta','Gelterta','Fermingarterta (sálmabók)','Skírnarterta','Útskriftarterta (stúdentshúfa)','Annað (sjá skilaboð)'];
+    var tegund=document.getElementById('tegund');
+    var field=document.getElementById('fyllingField');
+    function sync(){ field.style.display = fillable.indexOf(tegund.value)>=0 ? '' : 'none'; }
+    tegund.addEventListener('change',sync); sync();
+  })();
 
   // Scroll-reveal: fade sections/cards up as they enter view (staggered grids)
   (function(){
